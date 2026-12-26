@@ -1,264 +1,97 @@
-﻿<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
-<!-- 3367650000000 - d.getTime();  我想要消 -->
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="unicode" />
-    <title>Startpage</title>
-    <meta name="author" content="ArcaiC">
-    <link rel="stylesheet" href="style.css" type="text/css">
-    <link rel="icon" href="/favicon.ico"/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="ArcaiC">
+  <title>Startpage</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/day.css">
+  <link rel="stylesheet" href="css/night.css">
+  <!-- Not deferred: the theme has to be set before the first paint. -->
+  <script src="js/theme.js"></script>
+  <script src="js/countdown.js" defer></script>
+  <script src="js/links.js" defer></script>
 </head>
-
-
-<script type="text/javascript">
-  function display_c(){
-    var refresh=1000; // Refresh rate in milli seconds
-    mytime=setTimeout('display_ct()',refresh)
-  }
-
-  function display_ct() {
-    var d = new Date();
-    var t = 3367650000000 - d.getTime();
-    t = Math.floor(t / 1000);
-    document.getElementById("counter").innerHTML = t;
-    display_c();
-  }
-
-  function ddg_search() {
-    var final = "https://duckduckgo.com/?q=";
-    var search = document.getElementById("search").value;
-    var arr = search.split(" ");
-    for (var i = 0; i < arr.length - 1; i++) {
-      final = final + arr[i] + "+"
-    }
-    final = final + arr[arr.length - 1];
-    window.location.href = final;
-  }
-
-</script>
-
-
-<body onload="display_ct();">
-  <div class="title">
-    <center>
-      <a id="title"> 我想要消 </a><br>
-      <a id="subtitle">"I want to disappear"</a>
-    </center>
-  </div>
-  <br><br><br><br>
-  <div class="TTL">
-    <center>
-      <a id="ttl">TTL = </a>
-      <a id="counter"></a>
-    </center>
-  </div>
-  <br><br><br><br>
-  <div class="Searchbar">
-    <center>
-      <form>
-        <input id="search" class="search_bar" type="text" placeholder="" >
-        <button id="search_btn" type="button" name="button" onclick="ddg_search();">
-        <script>
-        var input = document.getElementById("search");
-
-        // Execute a function when the user releases a key on the keyboard
-        input.addEventListener("keydown", function(event) {
-          // Number 13 is the "Enter" key on the keyboard
-          if (event.keyCode == 13) {
-            // Cancel the default action, if needed
-            event.preventDefault();
-            // Trigger the button element with a click
-            ddg_search();
-          }
-        });
-        </script>
-          <img src="./Assets/search.png" alt="Search" height="56px" width="56px">
-        </button>
-      </form>
-    </center>
+<body>
+  <!-- Daytime scenery, plus the flower shapes that links.js uses. -->
+  <div class="scenery day-only" aria-hidden="true">
+    <div class="rays"></div>
+    <svg class="sun" viewBox="-100 -100 200 200">
+      <circle r="96" fill="#ff5a36"/>
+      <circle r="80" fill="#ffc400"/>
+      <circle cx="-42" cy="16" r="13" fill="#ff8f3d"/>
+      <circle cx="42" cy="16" r="13" fill="#ff8f3d"/>
+      <g fill="none" stroke="#1d2f9e" stroke-width="7" stroke-linecap="round">
+        <path d="M-40-8q11-14 22 0M18-8q11-14 22 0M-24 20q24 28 48 0"/>
+      </g>
+    </svg>
+    <svg class="hills" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice">
+      <defs>
+        <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
+          <circle cx="11" cy="11" r="6" fill="#ffc400"/><circle cx="33" cy="33" r="6" fill="#ffc400"/>
+        </pattern>
+        <pattern id="stripes" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+          <rect width="16" height="36" fill="#12a594"/>
+        </pattern>
+      </defs>
+      <path d="M0 190C220 20 480 40 700 170S1200 60 1440 130V400H0Z" fill="#3457e0"/>
+      <path d="M0 190C220 20 480 40 700 170S1200 60 1440 130V400H0Z" fill="url(#dots)"/>
+      <path d="M0 270C260 200 420 300 760 230S1240 170 1440 260V400H0Z" fill="#17bfa9"/>
+      <path d="M0 270C260 200 420 300 760 230S1240 170 1440 260V400H0Z" fill="url(#stripes)"/>
+    </svg>
+    <svg width="0" height="0">
+      <symbol id="bloom-daisy" viewBox="-50 -50 100 100">
+        <g>
+          <ellipse cy="-31" rx="11" ry="19"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(36)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(72)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(108)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(144)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(180)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(216)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(252)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(288)"/>
+          <ellipse cy="-31" rx="11" ry="19" transform="rotate(324)"/>
+        </g>
+        <circle class="bloom-center" r="25"/>
+      </symbol>
+      <symbol id="bloom-round" viewBox="-50 -50 100 100">
+        <circle cy="-29" r="20"/>
+        <circle cy="-29" r="20" transform="rotate(60)"/>
+        <circle cy="-29" r="20" transform="rotate(120)"/>
+        <circle cy="-29" r="20" transform="rotate(180)"/>
+        <circle cy="-29" r="20" transform="rotate(240)"/>
+        <circle cy="-29" r="20" transform="rotate(300)"/>
+        <circle class="bloom-center" r="25"/>
+      </symbol>
+      <symbol id="bloom-star" viewBox="-50 -50 100 100">
+        <rect x="-34" y="-34" width="68" height="68"/>
+        <rect x="-34" y="-34" width="68" height="68" transform="rotate(30)"/>
+        <rect x="-34" y="-34" width="68" height="68" transform="rotate(60)"/>
+        <circle class="bloom-center" r="25"/>
+      </symbol>
+    </svg>
   </div>
 
-  <br><br><br><br>
+  <main>
+    <header>
+      <h1 class="day-only"><span lang="zh">我想留下</span> <small>“I want to stay”</small></h1>
+      <h1 class="night-only"><span lang="zh">我想要消</span> <small>“I want to disappear”</small></h1>
+      <p class="ttl"><span class="night-only">TTL = </span><span id="counter"></span><span class="day-only"> seconds still to come</span></p>
+    </header>
 
-  <div class="div_button">
-    <div class="row">
-      <div class="flip-box">
+    <form class="search" action="https://duckduckgo.com/" role="search">
+      <input name="q" type="search" aria-label="Search DuckDuckGo" autocomplete="off" autofocus>
+      <button type="submit">Search</button>
+    </form>
 
-        <!-- MEDIA -->
-        <div class="column" id="Media">
-          <div class="flip-box-front">
-              <img src="./Assets/Media.png" alt="" width="256px" height="256px">
-              <div class="frontext" style="left:75px; bottom: 10px">Media</div>
-          </div>
+    <nav id="links" aria-label="Links"></nav>
+  </main>
 
-          <div class="flip-box-back">
-            <div class="container" >
-              <a href="https://www.youtube.com"><img src="./Assets/youtube.png" alt="youtube" height="64" width="64" style="margin-left:2%; float: left; "></a>
-
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.youtube.com">Youtube</a>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/Twitch.png" alt="youtube" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.twitch.tv">Twitch</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/Spotify.png" alt="youtube" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://open.spotify.com">Spotify</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/Kissanime.png" alt="youtube" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.kissanime.ru">"Crunchyroll"</a><br>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      <div class="flip-box">
-
-        <!-- SOCIAL -->
-        <div class="column" id="Social">
-          <div class="flip-box-front">
-            <img src="./Assets/Social.png" alt="" width="256px" height="256px">
-            <div class="frontext" style="left:75px; bottom: 10px">Social</div>
-          </div>
-
-          <div class="flip-box-back">
-            <div class="container">
-              <img src="./Assets/facebook.png" alt="facebook" height="64" width="64" style="margin-left:2%; float: left;">
-
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.facebook.com">Facebook</a>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/reddiot.png" alt="Reddit" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.reddit.com">Reddit</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/Twitter.png" alt="Twitter" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.twitter.com">Twitter</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/Instagram.png" alt="Instagram" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.instagram.com">Instagram</a><br>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="row">
-
-      <div class="flip-box">
-
-        <!-- UP -->
-        <div class="column" id="UP">
-          <div class="flip-box-front">
-            <center>
-              <img src="./Assets/College.png" alt="" width="256px" height="256px">
-              <div class="frontext" style="left:60px; bottom: 10px">College</div>
-            </center>
-          </div>
-
-          <div class="flip-box-back">
-            <div class="container">
-              <img src="./Assets/UP.png" alt="Sigarra" height="64" width="64" style="margin-left:2%; float: left;">
-
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://sigarra.up.pt/fcup/pt/web_page.Inicial">Sigarra</a>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/UP.png" alt="Webmail" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://webmail.fc.up.pt/">Webmail</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/Moodle.png" alt="Moodle" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://moodle.up.pt/my/">Moodle</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/Github.png" alt="Github" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="https://www.github.com">Github</a><br>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      <div class="flip-box">
-
-        <!-- 4chan -->
-        <div class="column" id="4chan">
-          <div class="flip-box-front">
-            <img src="./Assets/4chanMain.png" alt="" width="256px" height="256px">
-            <div class="frontext" style="left:75px; bottom: 10px">4chan</div>
-          </div>
-
-          <div class="flip-box-back">
-            <div class="container">
-              <img src="./Assets/4chan.png" alt="Sigarra" height="64" width="64" style="margin-left:2%; float: left;">
-
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="http://boards.4channel.org/sp/">Sports</a>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/4chan.png" alt="Webmail" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="http://boards.4channel.org/a/">Anime</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/4chan.png" alt="Moodle" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="http://boards.4channel.org/vg/">Vidya</a><br>
-              </div>
-            </div>
-
-            <div class="container">
-              <img src="./Assets/4chan.png" alt="Github" height="64" width="64" style="margin-left:2%; float: left;">
-              <div class="container_text">
-                <a style="text-decoration: none; color: #EEEEEE" href="http://boards.4channel.org/vp/">Pokemon</a><br>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <button id="theme-toggle" type="button">
+    <span class="day-only">Go to night</span><span class="night-only">Go to day</span>
+  </button>
 </body>
 </html>
