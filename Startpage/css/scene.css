@@ -1,0 +1,188 @@
+/* The landscape. Every colour variable is set by js/scene.js. */
+:root {
+  --horizon: 62%;
+  --daylight: 1;
+  background: var(--sky-mid);
+}
+
+:root[data-theme="night"] {
+  --daylight: 0;
+}
+
+/* js/scene.js lists the colour variables in transition-property, because
+   "all" doesn't cover custom properties. */
+:root.loaded {
+  transition-duration: 3s;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-mid) 32%, var(--sky-low) var(--horizon));
+}
+
+.scene > *, .water > * {
+  position: absolute;
+}
+
+.sun {
+  left: var(--sun-x);
+  top: calc(52% - 40% * var(--sun-height));
+  width: 11vh;
+  height: 11vh;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 9vh 3vh color-mix(in srgb, var(--sun) 55%, transparent);
+}
+
+.sun, .boat, .glitter {
+  opacity: var(--daylight);
+}
+
+.loaded :is(.sun, .boat, .glitter) {
+  transition: opacity 3s;
+}
+
+.clouds {
+  top: 0;
+  width: 100%;
+  height: var(--horizon);
+  opacity: 0.6;
+}
+
+.cloud-stop { stop-color: var(--cloud); }
+
+/* ---- Far shore ---- */
+.land, .reflection {
+  left: 50%;
+  width: max(100%, 1000px);
+  height: 21vh;
+  translate: -50% 0;
+}
+
+.land {
+  bottom: calc(100% - var(--horizon));
+}
+
+.mountain-top { stop-color: var(--mountain); }
+.mountain-base { stop-color: color-mix(in srgb, var(--mist) var(--fog), var(--mountain)); }
+.far-top { stop-color: var(--hill-far); }
+.far-base { stop-color: color-mix(in srgb, var(--mist) var(--fog), var(--hill-far)); }
+.mid-top { stop-color: var(--hill-mid); }
+.mid-base { stop-color: color-mix(in srgb, var(--mist) calc(var(--fog) * 0.7), var(--hill-mid)); }
+
+.mountain { fill: url(#mountain-fill); }
+.snow { fill: var(--snow); }
+.near { fill: var(--hill-near); }
+.hut { fill: var(--shore); }
+
+/* Somebody's still up. */
+.window {
+  fill: #e8b46a;
+  opacity: calc(1 - var(--daylight));
+}
+
+/* ---- Lake ---- */
+.water {
+  top: var(--horizon);
+  bottom: 0;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(var(--water-top), var(--water-low));
+}
+
+.reflection {
+  top: 0;
+  height: 14vh;
+  scale: 1 -1;
+  opacity: 0.4;
+  mask-image: linear-gradient(transparent, #000);
+}
+
+.glitter {
+  left: var(--sun-x);
+  top: 0;
+  width: 15vh;
+  height: 36%;
+  translate: -50% 0;
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.ripples {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--cloud);
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+
+.boat {
+  left: var(--boat-x);
+  top: calc(var(--horizon) - 3vh);
+  height: 7vh;
+  translate: -50% 0;
+}
+
+.sail { fill: var(--snow); }
+.hull { fill: var(--shore); }
+
+/* ---- Near shore ---- */
+.reeds {
+  left: 0;
+  bottom: -1vh;
+  height: 27vh;
+  fill: none;
+  stroke: var(--shore);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.leaves { stroke-width: 4; }
+.heads { stroke-width: 8; }
+
+.pine {
+  right: -2vh;
+  bottom: 0;
+  height: 62vh;
+  overflow: visible;
+}
+
+.trunk, .pad-base { fill: var(--shore); }
+
+.branches {
+  fill: none;
+  stroke: var(--shore);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+#needles {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hill-near) 30%, var(--shore));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Faint horizontal grain, like the woodblock showing through. */
+.grain {
+  inset: 0;
+  opacity: 0.07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.4'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 62rem) {
+  .pine { height: 14vh; }
+  .reeds { height: 10vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.loaded { transition-duration: 0s; }
+  .loaded :is(.sun, .boat, .glitter) { transition: none; }
+}

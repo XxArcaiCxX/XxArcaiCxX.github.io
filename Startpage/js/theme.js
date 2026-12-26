@@ -1,7 +1,22 @@
-// Day look between these local hours, night look for the rest.
-const DAY_STARTS = 7;
-const NIGHT_STARTS = 19;
+// Day mode between these local hours, night mode for the rest.
+const DAY_STARTS = 6;
+const NIGHT_STARTS = 18;
 const OVERRIDE_KEY = "theme-override";
+
+// Open the page with ?time=17:30 to preview another time of day, or press F2
+// for the debug menu (js/debug.js). Minutes since midnight; null means live.
+let previewMinutes = readPreviewTime();
+
+function readPreviewTime() {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(new URLSearchParams(location.search).get("time"));
+  return match ? (match[1] * 60 + Number(match[2])) % 1440 : null;
+}
+
+function currentTime() {
+  const now = new Date();
+  if (previewMinutes !== null) now.setHours(0, previewMinutes, 0, 0);
+  return now;
+}
 
 function scheduledTheme(now) {
   const hour = now.getHours();
@@ -21,6 +36,7 @@ function nextSwitch(now) {
 
 // A manual choice only lasts until the next scheduled switch.
 function readOverride(now) {
+  if (previewMinutes !== null) return null;
   try {
     const saved = JSON.parse(localStorage.getItem(OVERRIDE_KEY));
     return saved && saved.until > now.getTime() ? saved.theme : null;
@@ -30,7 +46,7 @@ function readOverride(now) {
 }
 
 function applyTheme() {
-  const now = new Date();
+  const now = currentTime();
   const theme = readOverride(now) || scheduledTheme(now);
   if (document.documentElement.dataset.theme === theme) return;
   document.documentElement.dataset.theme = theme;
@@ -38,6 +54,7 @@ function applyTheme() {
 }
 
 function toggleTheme() {
+  previewMinutes = null;
   const theme = document.documentElement.dataset.theme === "day" ? "night" : "day";
   const until = nextSwitch(new Date());
   localStorage.setItem(OVERRIDE_KEY, JSON.stringify({ theme, until }));

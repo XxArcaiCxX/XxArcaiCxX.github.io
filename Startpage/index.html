@@ -7,91 +7,140 @@
   <title>Startpage</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/day.css">
-  <link rel="stylesheet" href="css/night.css">
-  <!-- Not deferred: the theme has to be set before the first paint. -->
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/debug.css">
+  <!-- Not deferred: theme and colours have to be set before the first paint. -->
   <script src="js/theme.js"></script>
+  <script src="js/scene.js"></script>
   <script src="js/countdown.js" defer></script>
   <script src="js/links.js" defer></script>
+  <script src="js/debug.js" defer></script>
 </head>
 <body>
-  <!-- Daytime scenery, plus the flower shapes that links.js uses. -->
-  <div class="scenery day-only" aria-hidden="true">
-    <div class="rays"></div>
-    <svg class="sun" viewBox="-100 -100 200 200">
-      <circle r="96" fill="#ff5a36"/>
-      <circle r="80" fill="#ffc400"/>
-      <circle cx="-42" cy="16" r="13" fill="#ff8f3d"/>
-      <circle cx="42" cy="16" r="13" fill="#ff8f3d"/>
-      <g fill="none" stroke="#1d2f9e" stroke-width="7" stroke-linecap="round">
-        <path d="M-40-8q11-14 22 0M18-8q11-14 22 0M-24 20q24 28 48 0"/>
+  <!-- The landscape, back to front. Colours come from js/scene.js. -->
+  <div class="scene" aria-hidden="true">
+    <div class="sun"></div>
+
+    <svg class="clouds" viewBox="0 0 1600 600" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="cloud-fade">
+          <stop class="cloud-stop" offset="0" stop-opacity="0"/>
+          <stop class="cloud-stop" offset=".35"/>
+          <stop class="cloud-stop" offset=".7"/>
+          <stop class="cloud-stop" offset="1" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g fill="url(#cloud-fade)">
+        <rect x="-60" y="150" width="520" height="16" rx="8"/>
+        <rect x="60" y="164" width="560" height="11" rx="5"/>
+        <rect x="-120" y="330" width="460" height="12" rx="6"/>
+        <rect x="1080" y="96" width="480" height="12" rx="6"/>
+        <rect x="980" y="250" width="620" height="18" rx="9"/>
+        <rect x="1140" y="266" width="560" height="12" rx="6"/>
+        <rect x="900" y="400" width="520" height="10" rx="5"/>
       </g>
     </svg>
-    <svg class="hills" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice">
+
+    <svg class="land" viewBox="0 0 1600 300" preserveAspectRatio="none">
       <defs>
-        <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
-          <circle cx="11" cy="11" r="6" fill="#ffc400"/><circle cx="33" cy="33" r="6" fill="#ffc400"/>
-        </pattern>
-        <pattern id="stripes" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-          <rect width="16" height="36" fill="#12a594"/>
-        </pattern>
+        <linearGradient id="mountain-fill" x2="0" y2="1"><stop class="mountain-top" offset=".1"/><stop class="mountain-base" offset="1"/></linearGradient>
+        <linearGradient id="far-fill" x2="0" y2="1"><stop class="far-top" offset="0"/><stop class="far-base" offset=".9"/></linearGradient>
+        <linearGradient id="mid-fill" x2="0" y2="1"><stop class="mid-top" offset="0"/><stop class="mid-base" offset="1"/></linearGradient>
+        <clipPath id="mountain-clip"><path d="M120 300C330 262 500 130 596 22L612 12 640 18 662 10 684 24C780 130 960 250 1230 300Z"/></clipPath>
       </defs>
-      <path d="M0 190C220 20 480 40 700 170S1200 60 1440 130V400H0Z" fill="#3457e0"/>
-      <path d="M0 190C220 20 480 40 700 170S1200 60 1440 130V400H0Z" fill="url(#dots)"/>
-      <path d="M0 270C260 200 420 300 760 230S1240 170 1440 260V400H0Z" fill="#17bfa9"/>
-      <path d="M0 270C260 200 420 300 760 230S1240 170 1440 260V400H0Z" fill="url(#stripes)"/>
+      <g id="land-shapes">
+        <path class="mountain" d="M120 300C330 262 500 130 596 22L612 12 640 18 662 10 684 24C780 130 960 250 1230 300Z"/>
+        <path class="snow" clip-path="url(#mountain-clip)" d="M480 0H820V128L768 112 752 136 728 98 708 150 684 100 660 164 636 104 612 148 594 98 566 132 552 104 520 124 480 118Z"/>
+        <path fill="url(#far-fill)" d="M0 205C140 170 260 215 400 232S640 262 800 246 1040 190 1200 176 1460 205 1600 168V300H0Z"/>
+        <path fill="url(#mid-fill)" d="M0 236C160 214 300 262 470 268S760 284 900 268 1180 222 1330 226 1500 250 1600 222V300H0Z"/>
+        <path class="near" d="M0 300V242L4 218 8 236L13 233 18 240L25 227 32 239L37 223 43 238L50 228 57 240L64 227 70 241L78 237 85 245L90 229 96 244L103 243 109 249L116 238 123 249L131 234 138 250L143 241 147 253L155 240 163 254L169 245 176 257L183 242 191 259L197 254 202 263L209 257 217 266L221 260 226 268L232 262 237 270L245 261 253 272L260 259 267 273L271 269 275 277L281 268 288 278L293 274 299 281L307 278 314 283L320 277 325 284L332 272 339 284L345 282 351 288L356 282 362 289L367 282 373 289L378 282 384 290L390 286 396 291L404 284 412 291L419 283 427 291L433 284 440 292L446 283 452 291L459 285 467 292L474 287 481 292L487 286 494 292L499 285 504 292L511 281 519 291L523 282 527 291L532 285 536 292L541 288 545 293L553 287 561 292L568 288 574 292L580 284 586 291L591 281 595 291L603 281 610 291L618 281 625 291L632 287 639 292L643 287 647 292L652 289 656 293L663 287 669 292L676 285 683 292L690 287 696 292L704 287 711 292L717 281 722 291L727 285 731 292L735 281 739 291L746 281 753 291L757 281 761 291L765 280 770 291L776 283 783 291L788 287 793 292L798 284 803 291L807 282 811 291L818 283 825 291L831 289 837 293L841 281 845 291L850 283 854 291L862 289 870 293L877 281 885 291L893 280 901 291L908 285 915 292L920 282 925 291L932 285 940 292L945 285 950 292L957 284 965 291L970 283 976 291L982 286 989 292L996 285 1003 292L1008 286 1013 292L1021 293 1029 294L1037 293 1045 294L1051 293 1058 293L1065 292 1073 293L1080 286 1088 291L1095 286 1101 290L1107 281 1113 289L1120 277 1127 287L1133 283 1139 288L1145 282 1151 287L1157 278 1164 285L1170 277 1177 284L1184 277 1191 283L1198 279 1205 282L1210 272 1215 280L1220 269 1225 278L1230 273 1235 278L1242 270 1248 276L1253 264 1257 274L1264 261 1271 272L1279 261 1287 271L1295 268 1302 271L1309 258 1316 267L1323 252 1330 265L1334 262 1339 266L1343 261 1347 265L1352 261 1356 265L1362 246 1369 260L1374 257 1378 262L1383 247 1388 258L1393 249 1398 258L1406 248 1414 257L1420 241 1427 254L1433 245 1438 254L1443 248 1447 254L1454 233 1461 249L1466 233 1471 249L1477 246 1483 251L1487 237 1492 248L1497 246 1502 250L1507 234 1512 247L1518 237 1524 247L1532 243 1540 248L1546 238 1552 246L1556 244 1560 247L1565 242 1571 247L1576 225 1581 242L1588 228 1595 243L1601 226 1606 243L1600 300Z"/>
+        <path class="hut" d="M1026 288L1032 276H1056L1062 288H1058V299H1030V288Z"/>
+        <rect class="window" x="1040" y="289" width="6" height="6"/>
+      </g>
     </svg>
-    <svg width="0" height="0">
-      <symbol id="bloom-daisy" viewBox="-50 -50 100 100">
-        <g>
-          <ellipse cy="-31" rx="11" ry="19"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(36)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(72)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(108)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(144)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(180)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(216)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(252)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(288)"/>
-          <ellipse cy="-31" rx="11" ry="19" transform="rotate(324)"/>
+
+    <div class="water">
+      <svg class="reflection" viewBox="0 0 1600 300" preserveAspectRatio="none"><use href="#land-shapes"/></svg>
+      <svg class="glitter" viewBox="0 0 100 200" preserveAspectRatio="none">
+        <path d="M22 8H78M32 20H70M18 34H62M38 48H84M28 64H72M40 82H66M20 100H54M44 120H76M34 142H60M42 168H62"/>
+      </svg>
+      <svg class="ripples" viewBox="0 0 1600 400" preserveAspectRatio="none">
+        <path d="M1201 14h252M858 18h192M611 25h130M742 33h159M1083 43h173M949 53h193M1327 65h206M1482 77h229M731 90h148M1463 104h251M119 118h132M1324 133h129M1107 148h202M1181 164h251M357 181h101M156 197h220M1200 215h243M1067 233h187M665 251h167M845 269h234M406 288h235M651 308h197M281 328h139M347 348h178M1233 368h240M1024 389h128"/>
+      </svg>
+    </div>
+
+    <svg class="boat" viewBox="0 0 60 80">
+      <path class="sail" d="M14 6Q32 12 46 7L48 38Q30 42 13 38Z"/>
+      <path class="hull" d="M30 2H32V44H56Q50 54 42 54H16Q8 52 4 43L30 45Z"/>
+      <path class="sail" opacity=".35" d="M14 58H46L43 76H17Z"/>
+    </svg>
+
+    <svg class="reeds" viewBox="0 0 260 300">
+      <path d="M20 300Q26 180 8 70M38 300Q44 160 66 40M54 300Q54 200 36 120M72 300Q82 190 112 96M92 300Q94 220 84 150M108 300Q122 220 158 150M130 300Q134 240 128 190M150 300Q164 250 196 204M176 300Q182 260 178 228M200 300Q212 270 236 244"/>
+      <path class="leaves" d="M22 260Q50 200 96 186M40 250Q20 190-10 176M74 270Q110 220 150 214M94 280Q70 230 44 220M132 285Q160 250 190 246M112 290Q140 262 176 276"/>
+      <path class="heads" d="M8 70Q4 52 8 36M66 40Q72 22 82 10M36 120Q30 104 30 90M112 96Q120 80 132 68M158 150Q168 136 180 128"/>
+    </svg>
+
+    <svg class="pine" viewBox="0 0 500 600">
+      <defs>
+        <path id="needles" d="M0 0L-27 5M0 0L-21 -2M0 0L-21 -8M0 0L-22 -17M0 0L-12 -16M0 0L-7 -20M0 0L-2 -23M0 0L4 -20M0 0L12 -23M0 0L19 -20M0 0L19 -11M0 0L21 -5M0 0L28 1"/>
+        <g id="pad">
+          <path class="pad-base" d="M-92 6Q-70-20-34-22 0-34 38-22 74-18 92 6 40 14 0 9-50 15-92 6Z"/>
+          <use href="#needles" x="-80" y="-9"/>
+          <use href="#needles" x="-60" y="-16"/>
+          <use href="#needles" x="-40" y="-22"/>
+          <use href="#needles" x="-20" y="-25"/>
+          <use href="#needles" x="0" y="-26"/>
+          <use href="#needles" x="20" y="-25"/>
+          <use href="#needles" x="40" y="-22"/>
+          <use href="#needles" x="60" y="-16"/>
+          <use href="#needles" x="80" y="-9"/>
+          <use href="#needles" x="-80" y="0"/>
+          <use href="#needles" x="-57" y="-4"/>
+          <use href="#needles" x="-34" y="-7"/>
+          <use href="#needles" x="-11" y="-8"/>
+          <use href="#needles" x="11" y="-8"/>
+          <use href="#needles" x="34" y="-7"/>
+          <use href="#needles" x="57" y="-4"/>
+          <use href="#needles" x="80" y="0"/>
         </g>
-        <circle class="bloom-center" r="25"/>
-      </symbol>
-      <symbol id="bloom-round" viewBox="-50 -50 100 100">
-        <circle cy="-29" r="20"/>
-        <circle cy="-29" r="20" transform="rotate(60)"/>
-        <circle cy="-29" r="20" transform="rotate(120)"/>
-        <circle cy="-29" r="20" transform="rotate(180)"/>
-        <circle cy="-29" r="20" transform="rotate(240)"/>
-        <circle cy="-29" r="20" transform="rotate(300)"/>
-        <circle class="bloom-center" r="25"/>
-      </symbol>
-      <symbol id="bloom-star" viewBox="-50 -50 100 100">
-        <rect x="-34" y="-34" width="68" height="68"/>
-        <rect x="-34" y="-34" width="68" height="68" transform="rotate(30)"/>
-        <rect x="-34" y="-34" width="68" height="68" transform="rotate(60)"/>
-        <circle class="bloom-center" r="25"/>
-      </symbol>
+      </defs>
+      <path class="trunk" d="M452 600C436 500 468 430 418 350 378 285 338 250 328 170 324 120 300 90 288 56L300 54C318 90 346 120 354 168 368 240 412 270 450 335 502 420 488 500 510 600Z"/>
+      <path class="branches" d="M330 150Q280 160 222 142M342 200Q390 190 420 150M360 250Q270 270 160 236M405 310Q450 290 470 250M430 370Q300 410 120 356M462 440Q380 470 262 462"/>
+      <use href="#pad" transform="translate(292 56) scale(.75)"/>
+      <use href="#pad" transform="translate(214 138) scale(.8)"/>
+      <use href="#pad" transform="translate(424 146) scale(.85)"/>
+      <use href="#pad" transform="translate(150 232)"/>
+      <use href="#pad" transform="translate(300 226) scale(.6)"/>
+      <use href="#pad" transform="translate(464 246) scale(.9)"/>
+      <use href="#pad" transform="translate(110 352) scale(1.1)"/>
+      <use href="#pad" transform="translate(286 372) scale(.7)"/>
+      <use href="#pad" transform="translate(262 460) scale(.8)"/>
     </svg>
+
+    <div class="grain"></div>
   </div>
 
   <main>
     <header>
       <h1 class="day-only"><span lang="zh">我想留下</span> <small>“I want to stay”</small></h1>
-      <h1 class="night-only"><span lang="zh">我想要消</span> <small>“I want to disappear”</small></h1>
-      <p class="ttl"><span class="night-only">TTL = </span><span id="counter"></span><span class="day-only"> seconds still to come</span></p>
-    </header>
+      <h1 class="night-only"><span lang="zh">我想要消</span> <small id="disappear">“I want to disappear”</small></h1>
+      <p class="ttl"><span class="night-only">TTL = </span><span id="counter"></span><span class="day-only"> seconds gracing this Earth </span></p>
 
-    <form class="search" action="https://duckduckgo.com/" role="search">
-      <input name="q" type="search" aria-label="Search DuckDuckGo" autocomplete="off" autofocus>
-      <button type="submit">Search</button>
-    </form>
+      <form class="search" action="https://duckduckgo.com/" role="search">
+        <input name="q" type="search" aria-label="Search DuckDuckGo" autocomplete="off" autofocus>
+        <button type="submit" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6v7H5M9 9l-4 4 4 4"/></svg>
+        </button>
+      </form>
+    </header>
 
     <nav id="links" aria-label="Links"></nav>
   </main>
 
   <button id="theme-toggle" type="button">
-    <span class="day-only">Go to night</span><span class="night-only">Go to day</span>
+    <span class="day-only">night</span><span class="night-only">day</span>
   </button>
 </body>
 </html>

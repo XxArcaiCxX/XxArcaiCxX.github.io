@@ -1,0 +1,168 @@
+/* Text and controls. They sit in the same place day and night. */
+:root {
+  --ink: #1c2238;
+  --ink-soft: #1c2238;
+  --ink-strong: #000;
+  color-scheme: light;
+  color: var(--ink);
+  font-family: "Noto Serif SC Subset", "Noto Serif SC", Georgia, serif;
+  font-weight: 400;
+}
+
+:root[data-theme="night"] {
+  --ink: #d6d6d6;
+  --ink-soft: #868686;
+  --ink-strong: #fff;
+  color-scheme: dark;
+  font-weight: 200;
+}
+
+main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(min-content, 62fr) minmax(min-content, 38fr);
+  justify-items: center;
+  text-align: center;
+}
+
+header {
+  width: min(26rem, 100% - 3rem);
+  padding-top: 7vh;
+}
+
+h1 span {
+  display: block;
+  font-size: clamp(3.25rem, min(17vw, 13vh), 8rem);
+  font-weight: 200;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+h1 small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+}
+
+.ttl {
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  margin-top: 2.5vh;
+  border-bottom: 1px solid var(--ink-soft);
+}
+
+.search:focus-within {
+  border-color: var(--ink);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  /* Balances the button, so typed text is centred on the page. */
+  padding: 0.4rem 0 0.4rem 2.5rem;
+  font-size: 1.25rem;
+  text-align: center;
+  outline: none;
+}
+
+.search button {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--ink-soft);
+}
+
+.search svg {
+  width: 1.25rem;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+/* ---- Links, on the water ---- */
+#links {
+  align-self: center;
+  padding: 1rem;
+  font-size: 1.125rem;
+}
+
+#links ul {
+  display: flex;
+  justify-content: center;
+}
+
+#links a {
+  position: relative;
+  display: block;
+  padding: 0.7rem 1rem;
+  color: var(--ink-soft);
+}
+
+#links a::before,
+#links a::after {
+  content: "";
+  position: absolute;
+  bottom: 0.55rem;
+  left: 1rem;
+  right: 1rem;
+  height: 1px;
+  background: currentColor;
+  scale: 0 1;
+  transition: scale 0.5s ease-out;
+}
+
+#links a::after {
+  bottom: 0.3rem;
+  left: 35%;
+  right: 25%;
+  transition-delay: 0.08s;
+}
+
+#links a:is(:hover, :focus-visible)::before,
+#links a:is(:hover, :focus-visible)::after {
+  scale: 1;
+}
+
+#links a:is(:hover, :focus-visible),
+.search button:hover,
+#theme-toggle:hover {
+  color: var(--ink-strong);
+}
+
+#theme-toggle {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink-soft);
+}
+
+:is(a, button):focus-visible {
+  outline: 1px solid currentColor;
+}
+
+@media (min-width: 45rem) {
+  /* The title may be wider than the search line. */
+  h1 {
+    margin-inline: -4rem;
+  }
+}
+
+@media (max-width: 45rem) {
+  #links {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    padding: 0 0.5rem 3rem;
+    font-size: 1rem;
+  }
+
+  #links ul {
+    display: contents;
+  }
+}

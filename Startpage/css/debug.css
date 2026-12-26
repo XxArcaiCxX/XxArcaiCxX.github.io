@@ -1,0 +1,49 @@
+/* The F2 debug menu. Deliberately plain, so it can't be mistaken for the page. */
+#debug-menu {
+  position: fixed;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 10;
+  width: min(29rem, 100% - 1rem);
+  padding: 0.5rem 0.75rem;
+  background: #1b1b1f;
+  color: #eee;
+  border-radius: 6px;
+  font: 400 0.8125rem/1.4 Consolas, ui-monospace, monospace;
+}
+
+#debug-menu[hidden] {
+  display: none;
+}
+
+.debug-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.debug-jumps {
+  flex-wrap: wrap;
+  margin: 0.4rem 0;
+}
+
+#debug-menu output {
+  min-width: 5.5rem;
+}
+
+#debug-menu input {
+  flex: 1;
+  min-width: 0;
+  appearance: auto;
+  accent-color: #e8b46a;
+}
+
+#debug-menu button {
+  padding: 0.15rem 0.5rem;
+  background: #35353c;
+  border-radius: 4px;
+}
+
+#debug-menu button:hover {
+  background: #4a4a54;
+}
