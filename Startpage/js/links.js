@@ -6,7 +6,7 @@ const LINK_GROUPS = [
       { name: "YouTube", url: "https://www.youtube.com" },
       { name: "Twitch", url: "https://www.twitch.tv" },
       { name: "Spotify", url: "https://open.spotify.com" },
-      { name: "Crunchyroll", url: "https://www.crunchyroll.com" },
+      { name: "Crunchyroll", url: "https://www.pawchive.pw" },
     ],
   },
   {
