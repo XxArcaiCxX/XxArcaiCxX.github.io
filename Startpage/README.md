@@ -1,8 +1,8 @@
 # DoomerStartPage
 
 A startpage set on a lake, drawn after shin-hanga woodblock prints. The light follows your
-local time from dawn to dusk, and at night the landscape almost disappears. Rain, thunder,
-snow and extreme heat show up when they do outside.
+local time from dawn to dusk, and at night the landscape almost disappears. Clouds, fog,
+wind, rain, thunder, hail, snow and extreme heat show up when they do outside.
 
 Plain HTML, CSS and JS: no framework and no build step. The only thing loaded from another
 site is the weather.
@@ -32,7 +32,7 @@ To run it, open `index.html` in a browser.
 | `css/debug.css` | Debug menu |
 | `js/theme.js` | Decides whether it's day or night, and handles the switch |
 | `js/weather.js` | Finds your location and the weather there |
-| `js/weather-effects.js` | Draws rain, snow and lightning |
+| `js/weather-effects.js` | Draws rain, ripples on the lake, hail, snow, lightning and wind, and bends the plants |
 | `js/scene.js` | Colours for each hour, and where the sun and boat are |
 | `js/countdown.js` | The seconds counter |
 | `js/links.js` | The list of links |
@@ -68,7 +68,12 @@ are on screen.
 ### Weather
 
 `EXTREME_HEAT_C` in `js/weather.js` is the temperature where the heat starts (35 °C).
+`HIGH_WIND_KMH` is the wind speed where the wind effect starts (39 km/h), and at `STORM_WIND_KMH`
+it's strongest. Wind also blows through the other kinds of weather.
 `WEATHER_TINTS` in `js/scene.js` is how each kind of weather changes the colours.
+Hail only shows up by itself in Central Europe, because Open-Meteo doesn't report it elsewhere.
+The drifting clouds are the `cloud-bank` layers in `index.html`; their speed is in
+`css/scene.css`, and so is the fog (`fog-bank`).
 
 ### Day and night hours
 

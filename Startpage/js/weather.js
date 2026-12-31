@@ -1,7 +1,9 @@
 // Finds the local weather. js/scene.js tints the landscape with it, and
 // js/weather-effects.js draws what falls from the sky.
-const WEATHER_KINDS = ["clear", "rain", "thunder", "snow", "heat"];
+const WEATHER_KINDS = ["clear", "cloudy", "fog", "windy", "rain", "thunder", "hail", "snow", "heat"];
 const EXTREME_HEAT_C = 35;
+const HIGH_WIND_KMH = 39; // Beaufort 6: large branches move.
+const STORM_WIND_KMH = 75; // Beaufort 9: the effect is at its strongest.
 const WEATHER_KEY = "weather";
 const LOCATION_KEY = "weather-location";
 const WEATHER_REFRESH_MS = 15 * 60 * 1000;
@@ -37,7 +39,9 @@ function save(key, value) {
 
 // WMO weather codes, as listed on https://open-meteo.com/en/docs.
 // Intensity runs from 0 to 1.
-function describeWeather(code, temperature) {
+function describeSky(code, temperature) {
+  // Thunderstorms with hail. Open-Meteo only reports these for Central Europe.
+  if (code === 96 || code === 99) return { kind: "hail", intensity: code === 99 ? 1 : 0.5 };
   if (code >= 95) return { kind: "thunder", intensity: 1 };
   if ([71, 73, 75, 77, 85, 86].includes(code)) {
     return { kind: "snow", intensity: { 73: 0.65, 75: 1, 86: 1 }[code] ?? 0.35 };
@@ -48,16 +52,39 @@ function describeWeather(code, temperature) {
     return { kind: "rain", intensity: heavy ? 1 : moderate ? 0.65 : 0.35 };
   }
   if (temperature >= EXTREME_HEAT_C) return { kind: "heat", intensity: 1 };
+  if (code === 45 || code === 48) return { kind: "fog", intensity: 1 };
+  // Partly cloudy, then overcast.
+  if (code === 2) return { kind: "cloudy", intensity: 0.4 };
+  if (code === 3) return { kind: "cloudy", intensity: 1 };
   return { kind: "clear", intensity: 0 };
 }
 
+// 0 below high wind, then 0.5 to 1. Gusts count too, as they're about 1.5 times
+// the average speed in a steady wind.
+function windStrength(speed, gusts) {
+  const wind = Math.max(speed ?? 0, (gusts ?? 0) / 1.5);
+  if (wind < HIGH_WIND_KMH) return 0;
+  return Math.min(1, 0.5 + 0.5 * (wind - HIGH_WIND_KMH) / (STORM_WIND_KMH - HIGH_WIND_KMH));
+}
+
+// Wind comes on top of any other weather. It's only its own kind under a clear sky.
+function describeWeather(current) {
+  const sky = describeSky(current.weather_code, current.temperature_2m);
+  const wind = windStrength(current.wind_speed_10m, current.wind_gusts_10m);
+  return { ...sky, kind: wind && sky.kind === "clear" ? "windy" : sky.kind, wind };
+}
+
 function currentWeather() {
-  if (previewWeather) return { kind: previewWeather, intensity: 0.8 };
-  return liveWeather ?? { kind: "clear", intensity: 0 };
+  if (previewWeather) {
+    return { kind: previewWeather, intensity: 0.8, wind: previewWeather === "windy" ? 0.8 : 0 };
+  }
+  return { kind: "clear", intensity: 0, wind: 0, ...liveWeather };
 }
 
 function applyWeather() {
-  document.documentElement.dataset.weather = currentWeather().kind;
+  const { kind, intensity } = currentWeather();
+  document.documentElement.dataset.weather = kind;
+  document.documentElement.style.setProperty("--weather-intensity", intensity);
   document.dispatchEvent(new Event("weatherchange"));
 }
 
@@ -82,11 +109,15 @@ async function refreshWeather() {
   refreshingWeather = true;
   try {
     const { latitude, longitude } = await findLocation();
-    const query = new URLSearchParams({ latitude, longitude, current: "temperature_2m,weather_code" });
+    const query = new URLSearchParams({
+      latitude,
+      longitude,
+      current: "temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m", // Wind is in km/h.
+    });
     const response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`);
     if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);
     const { current } = await response.json();
-    liveWeather = describeWeather(current.weather_code, current.temperature_2m);
+    liveWeather = describeWeather(current);
     save(WEATHER_KEY, liveWeather);
   } catch (error) {
     // Don't ask again on this page after a refusal. Anything else is retried.

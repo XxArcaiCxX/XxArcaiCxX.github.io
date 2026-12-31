@@ -34,17 +34,26 @@ const SKY_AND_WATER = ["skyTop", "skyMid", "skyLow", "waterTop", "waterLow", "mi
 const HILLS = ["mountain", "hillFar", "hillMid", "hillNear"];
 const WEATHER_TINTS = {
   day: {
+    cloudy: [tint("#bcc5cd", 0.65, SKY_AND_WATER), tint("#e6e9ec", 0.7, ["cloud"]),
+      tint("#87939c", 0.35, HILLS), tint("#dde2e6", 0.5, ["snow"])],
+    fog: [tint("#ccd3d6", 0.7, SKY_AND_WATER), tint("#dde1e3", 0.8, ["cloud"]),
+      tint("#b4bfc4", 0.6, HILLS), tint("#dfe4e6", 0.7, ["snow"])],
+    windy: [tint("#c6d3d6", 0.3, SKY_AND_WATER)],
     rain: [tint("#b3bcc6", 0.7, SKY_AND_WATER), tint("#98a3b0", 0.8, ["cloud"]),
       tint("#75828f", 0.5, HILLS), tint("#c3cad2", 0.6, ["snow"])],
     thunder: [tint("#98a2b2", 0.8, SKY_AND_WATER), tint("#737e92", 0.85, ["cloud"]),
       tint("#4e596d", 0.6, HILLS), tint("#a9b2c0", 0.7, ["snow"])],
+    hail: [tint("#94a1ad", 0.8, SKY_AND_WATER), tint("#707d8b", 0.85, ["cloud"]),
+      tint("#53626f", 0.6, HILLS), tint("#b4bec8", 0.7, ["snow"])],
     snow: [tint("#c9d1da", 0.75, SKY_AND_WATER), tint("#dfe4ea", 0.8, ["cloud"]),
       tint("#e6ebf0", 0.55, HILLS), tint("#ffffff", 0.7, ["snow"])],
     heat: [tint("#f7cf8a", 0.6, SKY_AND_WATER), tint("#fff0cf", 0.6, ["cloud", "sun"]),
       tint("#c98f62", 0.45, HILLS)],
   },
-  // Night stays nearly black. Only snow is bright enough to show.
+  // Night stays nearly black. Only snow, clouds and fog are bright enough to show.
   night: {
+    cloudy: [tint("#25272f", 0.6, ["cloud"])],
+    fog: [tint("#2a2c34", 0.7, ["mist"])],
     snow: [tint("#3a3d47", 0.45, HILLS), tint("#4a4e5a", 0.7, ["snow"])],
   },
 };
@@ -87,8 +96,11 @@ function dayPalette(hour) {
 
 function addWeather(palette, theme) {
   const tinted = { ...palette };
-  for (const { colour, amount, keys } of WEATHER_TINTS[theme][currentWeather().kind] ?? []) {
-    for (const key of keys) tinted[key] = mixColours(palette[key], colour, amount);
+  const { kind, intensity } = currentWeather();
+  // A partly cloudy sky keeps more of its own colour than an overcast one.
+  const strength = kind === "cloudy" ? intensity : 1;
+  for (const { colour, amount, keys } of WEATHER_TINTS[theme][kind] ?? []) {
+    for (const key of keys) tinted[key] = mixColours(palette[key], colour, amount * strength);
   }
   return tinted;
 }

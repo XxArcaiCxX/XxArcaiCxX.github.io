@@ -46,8 +46,9 @@ function refreshMenu() {
   debugSlider.value = minutes;
   debugMenu.querySelector("output").textContent =
     formatTime(minutes) + (previewMinutes === null ? " live" : "");
+  const { kind, wind } = currentWeather();
   debugMenu.querySelector("p").textContent =
-    `${describePalette(minutes)}. Weather: ${currentWeather().kind}${previewWeather ? "" : " live"}`;
+    `${describePalette(minutes)}. Weather: ${kind}${wind && kind !== "windy" ? " and windy" : ""}${previewWeather ? "" : " live"}`;
 }
 
 // Keeps the time and weather in the address, so they survive a reload.

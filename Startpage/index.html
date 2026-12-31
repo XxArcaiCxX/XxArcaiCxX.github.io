@@ -44,6 +44,39 @@
       </g>
     </svg>
 
+    <!-- Cloudy weather. Each layer is the same 1600 wide sky twice, so its drift can loop:
+         keep every cloud inside 0 to 1600. -->
+    <svg class="cloud-bank cloud-bank-far" viewBox="0 0 3200 600" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="cloud-body" x2="0" y2="1">
+          <stop class="cloud-stop" offset="0"/>
+          <stop class="cloud-shade" offset=".6" stop-opacity=".85"/>
+          <stop class="cloud-shade" offset="1" stop-opacity="0"/>
+        </linearGradient>
+        <path id="cloud-long" d="M0 110A70 44 0 0 1 86 66A78 60 0 0 1 214 36A96 70 0 0 1 384 40A74 54 0 0 1 500 70A66 40 0 0 1 580 110Z"/>
+        <path id="cloud-tall" d="M0 130A58 42 0 0 1 70 84A74 62 0 0 1 176 34A84 66 0 0 1 318 48A62 48 0 0 1 400 92A48 34 0 0 1 450 130Z"/>
+        <path id="cloud-small" d="M0 70A44 30 0 0 1 58 38A64 46 0 0 1 168 30A54 38 0 0 1 240 70Z"/>
+      </defs>
+      <g id="far-clouds" fill="url(#cloud-body)">
+        <use href="#cloud-small" x="40" y="250"/>
+        <use href="#cloud-long" x="210" y="120"/>
+        <use href="#cloud-small" x="640" y="330"/>
+        <use href="#cloud-tall" x="820" y="170"/>
+        <use href="#cloud-small" x="1090" y="60"/>
+        <use href="#cloud-small" x="1330" y="290"/>
+      </g>
+      <use href="#far-clouds" x="1600"/>
+    </svg>
+    <svg class="cloud-bank cloud-bank-near" viewBox="0 0 3200 600" preserveAspectRatio="none">
+      <g id="near-clouds" fill="url(#cloud-body)">
+        <use href="#cloud-tall" x="20" y="50"/>
+        <use href="#cloud-small" x="560" y="30"/>
+        <use href="#cloud-long" x="990" y="90"/>
+        <use href="#cloud-small" x="430" y="220"/>
+      </g>
+      <use href="#near-clouds" x="1600"/>
+    </svg>
+
     <svg class="lightning" viewBox="0 0 1600 600" preserveAspectRatio="none">
       <path class="bolt"/>
       <path class="bolt-fork"/>
@@ -81,7 +114,10 @@
       <svg class="ripples" viewBox="0 0 1600 400" preserveAspectRatio="none">
         <path d="M1201 14h252M858 18h192M611 25h130M742 33h159M1083 43h173M949 53h193M1327 65h206M1482 77h229M731 90h148M1463 104h251M119 118h132M1324 133h129M1107 148h202M1181 164h251M357 181h101M156 197h220M1200 215h243M1067 233h187M665 251h167M845 269h234M406 288h235M651 308h197M281 328h139M347 348h178M1233 368h240M1024 389h128"/>
       </svg>
+      <canvas class="rain-ripples"></canvas>
     </div>
+
+    <div class="fog-bank fog-bank-far"></div>
 
     <svg class="boat" viewBox="0 0 60 80">
       <path class="sail" d="M14 6Q32 12 46 7L48 38Q30 42 13 38Z"/>
@@ -133,6 +169,7 @@
       <use href="#pad" transform="translate(262 460) scale(.8)"/>
     </svg>
 
+    <div class="fog-bank fog-bank-near"></div>
     <canvas class="precipitation"></canvas>
     <div class="grain"></div>
   </div>
