@@ -2,6 +2,8 @@
 :root {
   --horizon: 62%;
   --daylight: 1;
+  --sunshine: 1;
+  --pine-snow: 0;
   background: var(--sky-mid);
 }
 
@@ -38,8 +40,12 @@
   box-shadow: 0 0 9vh 3vh color-mix(in srgb, var(--sun) 55%, transparent);
 }
 
-.sun, .boat, .glitter {
+.boat {
   opacity: var(--daylight);
+}
+
+.sun, .glitter {
+  opacity: calc(var(--daylight) * var(--sunshine));
 }
 
 .loaded :is(.sun, .boat, .glitter) {
@@ -54,6 +60,62 @@
 }
 
 .cloud-stop { stop-color: var(--cloud); }
+
+/* ---- Weather: js/weather.js sets data-weather on the root ---- */
+:root:is([data-weather="rain"], [data-weather="thunder"], [data-weather="snow"]) {
+  --sunshine: 0;
+}
+
+:is([data-weather="rain"], [data-weather="thunder"], [data-weather="snow"]) .clouds {
+  opacity: 0.9;
+}
+
+[data-weather="heat"] .sun {
+  scale: 1.4;
+}
+
+[data-weather="heat"] .land {
+  /* Wider, so the wobble never shows the edges. */
+  width: calc(max(100%, 1000px) + 20px);
+  filter: url(#heat-haze);
+}
+
+.precipitation {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Opacity is animated by js/weather-effects.js. */
+.lightning {
+  --flash: #fffbe6;
+  top: 0;
+  width: 100%;
+  height: var(--horizon);
+  opacity: 0;
+  background: radial-gradient(circle at var(--bolt-x, 50%) 30%,
+    color-mix(in srgb, var(--flash) 75%, transparent), transparent 75%);
+  fill: none;
+  stroke: #fffdf2;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+[data-theme="night"] .lightning {
+  --flash: #4a5068;
+  stroke: #cfd4e6;
+}
+
+.lightning path { vector-effect: non-scaling-stroke; }
+.bolt-fork { stroke-width: 1.5; }
+
+/* A variable, because selectors can't look outside a <use> copy. */
+.pad-snow {
+  fill: var(--snow);
+  opacity: var(--pine-snow);
+}
+
+:root[data-weather="snow"] { --pine-snow: 1; }
 
 /* ---- Far shore ---- */
 .land, .reflection {
@@ -185,4 +247,5 @@
 @media (prefers-reduced-motion: reduce) {
   :root.loaded { transition-duration: 0s; }
   .loaded :is(.sun, .boat, .glitter) { transition: none; }
+  [data-weather="heat"] .land { filter: none; }
 }

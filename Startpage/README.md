@@ -1,9 +1,11 @@
 # DoomerStartPage
 
 A startpage set on a lake, drawn after shin-hanga woodblock prints. The light follows your
-local time from dawn to dusk, and at night the landscape almost disappears.
+local time from dawn to dusk, and at night the landscape almost disappears. Rain, thunder,
+snow and extreme heat show up when they do outside.
 
-Plain HTML, CSS and JS: no framework, no build step, and nothing loaded from other sites.
+Plain HTML, CSS and JS: no framework and no build step. The only thing loaded from another
+site is the weather.
 To run it, open `index.html` in a browser.
 
 ## Using it
@@ -11,9 +13,13 @@ To run it, open `index.html` in a browser.
 - **Search:** just start typing; Enter searches DuckDuckGo.
 - **Day/night switch:** the word in the top right corner. Your choice lasts until the next
   scheduled change (07:00 or 19:00), then the page follows the clock again.
+- **Weather:** the browser asks for your location once. It's rounded to about 10 km, sent to
+  [Open-Meteo](https://open-meteo.com), and kept in the browser for a day. If you refuse, the
+  sky stays clear. The weather is checked every 15 minutes.
 - **Debug menu:** F2 opens and closes it. Drag the slider or press Play to see other times.
   The chosen time is kept in the address (`?time=17:30`), so it survives a reload.
-  Live goes back to the real time.
+  Live goes back to the real time. The bottom buttons preview each kind of weather
+  (`?weather=snow`).
 
 ## Files
 
@@ -25,14 +31,16 @@ To run it, open `index.html` in a browser.
 | `css/page.css` | Title, counter, search and links |
 | `css/debug.css` | Debug menu |
 | `js/theme.js` | Decides whether it's day or night, and handles the switch |
+| `js/weather.js` | Finds your location and the weather there |
+| `js/weather-effects.js` | Draws rain, snow and lightning |
 | `js/scene.js` | Colours for each hour, and where the sun and boat are |
 | `js/countdown.js` | The seconds counter |
 | `js/links.js` | The list of links |
 | `js/debug.js` | Debug menu |
 
-`theme.js` and `scene.js` load before the page is drawn, so it never flashes the wrong
-colours. `scene.js` uses functions from `theme.js`, and `debug.js` uses both, so keep the
-order in `index.html`.
+`theme.js`, `weather.js` and `scene.js` load before the page is drawn, so it never flashes the
+wrong colours. Later scripts use functions from earlier ones, so keep the order in
+`index.html`.
 
 ## Changing things
 
@@ -56,6 +64,11 @@ are on screen.
 - `fog` is how far the hills fade into mist at their base, in percent.
 - To add an hour, copy a whole entry; every entry needs every colour.
 - Daytime text is always dark blue, so keep the sky and water light enough to read on.
+
+### Weather
+
+`EXTREME_HEAT_C` in `js/weather.js` is the temperature where the heat starts (35 °C).
+`WEATHER_TINTS` in `js/scene.js` is how each kind of weather changes the colours.
 
 ### Day and night hours
 
@@ -91,3 +104,5 @@ Delete `js/debug.js` and `css/debug.css`, and their two lines in `index.html`.
 
 Font: [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC), under the SIL
 Open Font License.
+
+Weather data by [Open-Meteo.com](https://open-meteo.com), under CC BY 4.0.

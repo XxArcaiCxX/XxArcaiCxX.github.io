@@ -13,6 +13,7 @@ debugMenu.innerHTML = `
     <button type="button" data-action="live">Live</button>
   </div>
   <div class="debug-row debug-jumps"></div>
+  <div class="debug-row debug-weather"></div>
   <p></p>`;
 document.body.append(debugMenu);
 
@@ -45,14 +46,17 @@ function refreshMenu() {
   debugSlider.value = minutes;
   debugMenu.querySelector("output").textContent =
     formatTime(minutes) + (previewMinutes === null ? " live" : "");
-  debugMenu.querySelector("p").textContent = describePalette(minutes);
+  debugMenu.querySelector("p").textContent =
+    `${describePalette(minutes)}. Weather: ${currentWeather().kind}${previewWeather ? "" : " live"}`;
 }
 
-// Keeps the time in the address, so it survives a reload.
+// Keeps the time and weather in the address, so they survive a reload.
 function saveToAddress() {
   const url = new URL(location.href);
   url.searchParams.delete("time");
   if (previewMinutes !== null) url.searchParams.set("time", formatTime(previewMinutes));
+  url.searchParams.delete("weather");
+  if (previewWeather) url.searchParams.set("weather", previewWeather);
   history.replaceState(null, "", url.href.replace("%3A", ":"));
 }
 
@@ -108,6 +112,22 @@ for (const minutes of jumpTimes.map((time) => (time === NIGHT_STARTS * 60 ? time
   button.addEventListener("click", () => jumpTo(minutes));
   debugMenu.querySelector(".debug-jumps").append(button);
 }
+
+for (const kind of [...WEATHER_KINDS, null]) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = kind ?? "live weather";
+  button.addEventListener("click", () => {
+    previewWeather = kind;
+    applyWeather();
+    refreshWeather();
+    refreshMenu();
+    saveToAddress();
+  });
+  debugMenu.querySelector(".debug-weather").append(button);
+}
+
+document.addEventListener("weatherchange", refreshMenu);
 
 debugSlider.addEventListener("input", () => jumpTo(Number(debugSlider.value)));
 

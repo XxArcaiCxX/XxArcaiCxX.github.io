@@ -12,9 +12,11 @@
   <link rel="stylesheet" href="css/debug.css">
   <!-- Not deferred: theme and colours have to be set before the first paint. -->
   <script src="js/theme.js"></script>
+  <script src="js/weather.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/countdown.js" defer></script>
   <script src="js/links.js" defer></script>
+  <script src="js/weather-effects.js" defer></script>
   <script src="js/debug.js" defer></script>
 </head>
 <body>
@@ -42,11 +44,22 @@
       </g>
     </svg>
 
+    <svg class="lightning" viewBox="0 0 1600 600" preserveAspectRatio="none">
+      <path class="bolt"/>
+      <path class="bolt-fork"/>
+    </svg>
+
     <svg class="land" viewBox="0 0 1600 300" preserveAspectRatio="none">
       <defs>
         <linearGradient id="mountain-fill" x2="0" y2="1"><stop class="mountain-top" offset=".1"/><stop class="mountain-base" offset="1"/></linearGradient>
         <linearGradient id="far-fill" x2="0" y2="1"><stop class="far-top" offset="0"/><stop class="far-base" offset=".9"/></linearGradient>
         <linearGradient id="mid-fill" x2="0" y2="1"><stop class="mid-top" offset="0"/><stop class="mid-base" offset="1"/></linearGradient>
+        <filter id="heat-haze" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".008 .07" numOctaves="2">
+            <animate attributeName="baseFrequency" values=".008 .07;.01 .085;.008 .07" dur="14s" repeatCount="indefinite"/>
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
         <clipPath id="mountain-clip"><path d="M120 300C330 262 500 130 596 22L612 12 640 18 662 10 684 24C780 130 960 250 1230 300Z"/></clipPath>
       </defs>
       <g id="land-shapes">
@@ -104,6 +117,7 @@
           <use href="#needles" x="34" y="-7"/>
           <use href="#needles" x="57" y="-4"/>
           <use href="#needles" x="80" y="0"/>
+          <path class="pad-snow" d="M-90 0Q-72-26-36-30 0-42 40-30 76-24 90 0 72-10 54-9 36-18 16-13-6-20-26-12-48-16-64-7-78-8-90 0Z"/>
         </g>
       </defs>
       <path class="trunk" d="M452 600C436 500 468 430 418 350 378 285 338 250 328 170 324 120 300 90 288 56L300 54C318 90 346 120 354 168 368 240 412 270 450 335 502 420 488 500 510 600Z"/>
@@ -119,6 +133,7 @@
       <use href="#pad" transform="translate(262 460) scale(.8)"/>
     </svg>
 
+    <canvas class="precipitation"></canvas>
     <div class="grain"></div>
   </div>
 

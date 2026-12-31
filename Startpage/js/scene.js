@@ -27,6 +27,28 @@ const NIGHT_PALETTE = {
   mist: "#0f1014", fog: 40, waterTop: "#0d0e11", waterLow: "#070708", shore: "#020203",
 };
 
+// What the weather does to those colours: each one is mixed with "colour" by
+// "amount" (0 to 1). Colours that aren't listed stay as they are.
+const tint = (colour, amount, keys) => ({ colour, amount, keys });
+const SKY_AND_WATER = ["skyTop", "skyMid", "skyLow", "waterTop", "waterLow", "mist"];
+const HILLS = ["mountain", "hillFar", "hillMid", "hillNear"];
+const WEATHER_TINTS = {
+  day: {
+    rain: [tint("#b3bcc6", 0.7, SKY_AND_WATER), tint("#98a3b0", 0.8, ["cloud"]),
+      tint("#75828f", 0.5, HILLS), tint("#c3cad2", 0.6, ["snow"])],
+    thunder: [tint("#98a2b2", 0.8, SKY_AND_WATER), tint("#737e92", 0.85, ["cloud"]),
+      tint("#4e596d", 0.6, HILLS), tint("#a9b2c0", 0.7, ["snow"])],
+    snow: [tint("#c9d1da", 0.75, SKY_AND_WATER), tint("#dfe4ea", 0.8, ["cloud"]),
+      tint("#e6ebf0", 0.55, HILLS), tint("#ffffff", 0.7, ["snow"])],
+    heat: [tint("#f7cf8a", 0.6, SKY_AND_WATER), tint("#fff0cf", 0.6, ["cloud", "sun"]),
+      tint("#c98f62", 0.45, HILLS)],
+  },
+  // Night stays nearly black. Only snow is bright enough to show.
+  night: {
+    snow: [tint("#3a3d47", 0.45, HILLS), tint("#4a4e5a", 0.7, ["snow"])],
+  },
+};
+
 const cssName = (key) => "--" + key.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase());
 
 // Registered properties can be transitioned, which is what fades day into night.
@@ -63,6 +85,14 @@ function dayPalette(hour) {
   return palette;
 }
 
+function addWeather(palette, theme) {
+  const tinted = { ...palette };
+  for (const { colour, amount, keys } of WEATHER_TINTS[theme][currentWeather().kind] ?? []) {
+    for (const key of keys) tinted[key] = mixColours(palette[key], colour, amount);
+  }
+  return tinted;
+}
+
 function updateScene() {
   const root = document.documentElement;
   const now = currentTime();
@@ -71,7 +101,7 @@ function updateScene() {
   if (hour < DAY_STARTS || hour >= NIGHT_STARTS) hour = 9;
 
   const isDay = root.dataset.theme === "day";
-  const palette = isDay ? dayPalette(hour) : NIGHT_PALETTE;
+  const palette = addWeather(isDay ? dayPalette(hour) : NIGHT_PALETTE, root.dataset.theme);
   for (const [key, value] of Object.entries(palette)) {
     root.style.setProperty(cssName(key), key === "fog" ? `${value}%` : value);
   }
@@ -89,6 +119,7 @@ function updateScene() {
 updateScene();
 setInterval(updateScene, 60000);
 document.addEventListener("themechange", updateScene);
+document.addEventListener("weatherchange", updateScene);
 document.addEventListener("visibilitychange", updateScene);
 // Only fade between colours after the first paint, not while loading.
 window.addEventListener("load", () => {
