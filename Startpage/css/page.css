@@ -131,7 +131,9 @@ h1 small {
 
 #links a:is(:hover, :focus-visible),
 .search button:hover,
-#theme-toggle:hover {
+#theme-toggle:hover,
+#city-toggle:hover,
+#city-menu button:hover {
   color: var(--ink-strong);
 }
 
@@ -141,6 +143,50 @@ h1 small {
   right: 0.75rem;
   padding: 0.5rem 0.75rem;
   color: var(--ink-soft);
+}
+
+/* ---- City for the weather ---- */
+#city-toggle {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.75rem;
+  max-width: 45vw;
+  padding: 0.5rem 0.75rem;
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#city-menu {
+  inset: 3rem auto auto 0.75rem;
+  width: min(20rem, 100% - 1.5rem);
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--ink-soft);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--sky-low) 92%, transparent);
+}
+
+#city-menu form {
+  display: flex;
+  border-bottom: 1px solid var(--ink-soft);
+}
+
+#city-menu input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+
+#city-menu button {
+  padding: 0.4rem 0;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+#city-menu li button {
+  width: 100%;
 }
 
 :is(a, button):focus-visible {

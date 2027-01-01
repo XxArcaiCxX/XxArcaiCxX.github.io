@@ -17,6 +17,7 @@
   <script src="js/countdown.js" defer></script>
   <script src="js/links.js" defer></script>
   <script src="js/weather-effects.js" defer></script>
+  <script src="js/city.js" defer></script>
   <script src="js/debug.js" defer></script>
 </head>
 <body>
@@ -190,6 +191,17 @@
 
     <nav id="links" aria-label="Links"></nav>
   </main>
+
+  <button id="city-toggle" type="button" popovertarget="city-menu" title="Choose the city for the weather">weather</button>
+  <div id="city-menu" popover>
+    <form>
+      <input type="search" aria-label="City for the weather" placeholder="City" autocomplete="off" required>
+      <button type="submit">find</button>
+    </form>
+    <p role="status"></p>
+    <ul></ul>
+    <button id="city-clear" type="button">use my location</button>
+  </div>
 
   <button id="theme-toggle" type="button">
     <span class="day-only">night</span><span class="night-only">day</span>

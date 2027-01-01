@@ -14,8 +14,10 @@ To run it, open `index.html` in a browser.
 - **Day/night switch:** the word in the top right corner. Your choice lasts until the next
   scheduled change (07:00 or 19:00), then the page follows the clock again.
 - **Weather:** the browser asks for your location once. It's rounded to about 10 km, sent to
-  [Open-Meteo](https://open-meteo.com), and kept in the browser for a day. If you refuse, the
-  sky stays clear. The weather is checked every 15 minutes.
+  [Open-Meteo](https://open-meteo.com), and kept in the browser for a day. The weather is
+  checked every 15 minutes. To choose a city yourself, click the word in the top left corner.
+  It's kept in this browser until you press "use my location" or clear the site's data.
+  That corner says "no location" or "no weather" when something fails.
 - **Debug menu:** F2 opens and closes it. Drag the slider or press Play to see other times.
   The chosen time is kept in the address (`?time=17:30`), so it survives a reload.
   Live goes back to the real time. The bottom buttons preview each kind of weather
@@ -33,6 +35,7 @@ To run it, open `index.html` in a browser.
 | `js/theme.js` | Decides whether it's day or night, and handles the switch |
 | `js/weather.js` | Finds your location and the weather there |
 | `js/weather-effects.js` | Draws rain, ripples on the lake, hail, snow, lightning and wind, and bends the plants |
+| `js/city.js` | The city menu, and the message when the weather fails |
 | `js/scene.js` | Colours for each hour, and where the sun and boat are |
 | `js/countdown.js` | The seconds counter |
 | `js/links.js` | The list of links |

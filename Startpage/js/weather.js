@@ -6,6 +6,7 @@ const HIGH_WIND_KMH = 39; // Beaufort 6: large branches move.
 const STORM_WIND_KMH = 75; // Beaufort 9: the effect is at its strongest.
 const WEATHER_KEY = "weather";
 const LOCATION_KEY = "weather-location";
+const CITY_KEY = "weather-city"; // Picked by hand in js/city.js. Never expires.
 const WEATHER_REFRESH_MS = 15 * 60 * 1000;
 const WEATHER_EXPIRES_MS = 2 * 60 * 60 * 1000; // Offline for longer than this: clear sky.
 const LOCATION_EXPIRES_MS = 24 * 60 * 60 * 1000;
@@ -14,6 +15,8 @@ const LOCATION_EXPIRES_MS = 24 * 60 * 60 * 1000;
 let previewWeather = readPreviewWeather();
 let locationDenied = false;
 let refreshingWeather = false;
+let weatherRequest = 0; // Goes up when the city changes, so older answers are ignored.
+let weatherProblem = null; // "no location", "no weather" or null
 
 function readPreviewWeather() {
   const kind = new URLSearchParams(location.search).get("weather");
@@ -88,8 +91,33 @@ function applyWeather() {
   document.dispatchEvent(new Event("weatherchange"));
 }
 
+// Null goes back to the browser's location.
+function setCity(newCity) {
+  try {
+    if (newCity) save(CITY_KEY, newCity);
+    else localStorage.removeItem(CITY_KEY);
+    localStorage.removeItem(WEATHER_KEY);
+    localStorage.removeItem(LOCATION_KEY);
+  } catch {
+    // Storage is blocked: the city only lasts until the page closes.
+  }
+  changeCity(newCity);
+}
+
+function changeCity(newCity) {
+  city = newCity;
+  liveWeather = readSaved(WEATHER_KEY, WEATHER_EXPIRES_MS);
+  weatherProblem = null;
+  locationDenied = false;
+  refreshingWeather = false;
+  weatherRequest++;
+  applyWeather();
+  refreshWeather();
+}
+
 // Rounded to 0.1 degrees (about 10 km): enough for weather, and not a home address.
 async function findLocation() {
+  if (city) return city;
   const saved = readSaved(LOCATION_KEY, LOCATION_EXPIRES_MS);
   if (saved) return saved;
   const { coords } = await new Promise((resolve, reject) => {
@@ -107,8 +135,12 @@ async function refreshWeather() {
   if (previewWeather || locationDenied || refreshingWeather || document.hidden) return;
   if (readSaved(WEATHER_KEY, WEATHER_REFRESH_MS)) return;
   refreshingWeather = true;
+  const request = weatherRequest;
+  let problem = "no location";
   try {
     const { latitude, longitude } = await findLocation();
+    if (request !== weatherRequest) return;
+    problem = "no weather";
     const query = new URLSearchParams({
       latitude,
       longitude,
@@ -117,22 +149,36 @@ async function refreshWeather() {
     const response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`);
     if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);
     const { current } = await response.json();
+    if (request !== weatherRequest) return;
+    problem = null;
     liveWeather = describeWeather(current);
     save(WEATHER_KEY, liveWeather);
   } catch (error) {
+    if (request !== weatherRequest) return;
     // Don't ask again on this page after a refusal. Anything else is retried.
     if (error?.code === 1) locationDenied = true;
     console.warn("No weather:", error?.message ?? error);
     liveWeather = readSaved(WEATHER_KEY, WEATHER_EXPIRES_MS);
   } finally {
-    refreshingWeather = false;
+    if (request === weatherRequest) refreshingWeather = false;
   }
+  weatherProblem = problem;
   applyWeather();
 }
 
+let city = readSaved(CITY_KEY, Infinity);
 // The last known weather, so the first paint already has it.
 let liveWeather = readSaved(WEATHER_KEY, WEATHER_EXPIRES_MS);
 applyWeather();
 window.addEventListener("load", refreshWeather);
 setInterval(refreshWeather, 60000); // Only fetches once the saved weather is stale.
 document.addEventListener("visibilitychange", refreshWeather);
+// Another tab changed the city or fetched newer weather.
+window.addEventListener("storage", ({ key, newValue }) => {
+  if (key === CITY_KEY) changeCity(readSaved(CITY_KEY, Infinity));
+  if (key === WEATHER_KEY && newValue) {
+    liveWeather = readSaved(WEATHER_KEY, WEATHER_EXPIRES_MS);
+    weatherProblem = null;
+    applyWeather();
+  }
+});
